@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Syntax Academy - Free E-Learning</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: { blue: '#4f46e5' },
+            accent: { cyan: '#06b6d4' },
+            dark: { bg: '#0f172a', card: '#1e293b' }
+          },
+          keyframes: { 
+            'pulse-slow': {
+              '0%, 100%': { opacity: '0.1' },
+              '50%': { opacity: '0.25' },
+            },
+            // Keyframe for the dynamic grid background movement
+            'pan-grid': {
+                '0%': { backgroundPosition: '0% 0%' },
+                '100%': { backgroundPosition: '100% 100%' },
+            }
+          },
+          animation: { 
+            'pulse-slow': 'pulse-slow 12s infinite ease-in-out',
+            'pan-grid': 'pan-grid 60s linear infinite',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom CSS for modal entrance/exit animation (slide up/down and fade) */
+    .modal-enter {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    .modal-enter-active {
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+    }
+    .modal-leave-active {
+        opacity: 0;
+        transform: translateY(-20px);
+        transition: opacity 0.3s ease-in, transform 0.3s ease-in;
+    }
+    /* Style for the custom message box */
+    #message-box.translate-x-full {
+        right: 0;
+        transform: translateX(100%);
+    }
+    #message-box.translate-x-0 {
+        right: 1rem;
+        transform: translateX(0);
+    }
+    /* Ensures the code block is readable and professional */
+    pre {
+        white-space: pre-wrap;
+    }
+
+    /* Professional animated grid background for login screen */
+    #login-screen::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.1;
+        /* Creating a subtle dark grid pattern */
+        background-image: linear-gradient(to right, #1e293b 1px, transparent 1px),
+                          linear-gradient(to bottom, #1e293b 1px, transparent 1px);
+        background-size: 50px 50px; /* Size of each grid cell */
+        animation: pan-grid 60s linear infinite;
+        z-index: 0;
+    }
+    /* NEW: Glassmorphism style for navigation bar */
+    #main-navbar {
+        background-color: rgba(30, 41, 59, 0.5); /* Semi-transparent dark card color */
+        backdrop-filter: blur(15px); /* Stronger blur for glass effect */
+        border-bottom-color: rgba(100, 116, 139, 0.2); 
+    }
+    
+    /* NEW: Interactive link style - subtle glow and color change on hover */
+    .nav-link-glow:hover {
+        color: #06b6d4; /* Accent cyan color */
+        text-shadow: 0 0 8px rgba(6, 182, 212, 0.8); /* Cyan glow */
+        /* Optional: small lift effect */
+        transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="text-white min-h-screen bg-dark-bg font-sans">
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="relative flex flex-col items-center justify-center h-screen p-6">
+    <!-- Animated Background Glow Elements -->
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary-blue rounded-full mix-blend-screen filter blur-3xl opacity-10 animate-pulse-slow"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accent-cyan rounded-full mix-blend-screen filter blur-3xl opacity-10 animate-pulse-slow delay-3000"></div>
+
+    <!-- Login Card Content -->
+    <div class="relative z-10 p-10 bg-dark-card/90 backdrop-blur-sm rounded-2xl shadow-2xl text-center max-w-sm sm:max-w-md w-full transform transition duration-500 hover:shadow-2xl hover:shadow-primary-blue/50 border border-gray-700/50">
+        <h1 class="text-5xl sm:text-6xl font-extrabold bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent mb-4">
+            Syntax Academy
+        </h1>
+        <p class="text-gray-300 mb-8 text-lg font-light">Your free path to coding mastery & certification.</p>
+
+        <button onclick="showAuthModal('login')" 
+            class="w-full px-8 py-4 bg-primary-blue hover:bg-indigo-600 rounded-xl text-white font-bold text-lg shadow-xl transition transform hover:scale-[1.02] active:scale-95 duration-200 focus:ring-4 focus:ring-primary-blue/50">
+          Sign In
+        </button>
+
+        <p class="mt-6 text-gray-400">
+          Don’t have an account? 
+          <a href="#" onclick="showAuthModal('signup')" class="text-accent-cyan hover:text-white font-medium hover:underline transition">Create one</a>
+        </p>
+        <p class="mt-4">
+          <button onclick="showAuthModal('admin')" 
+                class="text-sm text-red-400 hover:text-red-300 hover:underline transition">Admin Login</button>
+        </p>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTENT -->
+  <div id="app-content" class="hidden">
+    <!-- Navbar (NEW Theme: Glassmorphism with glowing links) -->
+    <header id="main-navbar" class="sticky top-0 z-40 border-b shadow-2xl shadow-primary-blue/10">
+      <nav class="container mx-auto px-4 py-4 lg:py-5 flex justify-between items-center">
+        <!-- Logo/Title (Enhanced glow) -->
+        <div class="flex items-center gap-3">
+            <!-- New technical logo icon -->
+          <div class="h-10 w-10 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg text-2xl shadow-cyan-400/50">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>
+            </div>
+          <h1 class="text-3xl font-extrabold bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent tracking-wide text-shadow-lg shadow-cyan-400/50">Syntax Academy</h1>
+        </div>
+        
+        <!-- Navigation Links (Glowing hover effect) -->
+        <div class="flex items-center gap-4 text-lg font-medium">
+          <a href="#courses" class="nav-link-glow text-gray-300 transition-all duration-300 px-3 py-2 rounded-lg">
+                Courses
+            </a>
+          <a href="#about" class="nav-link-glow text-gray-300 transition-all duration-300 px-3 py-2 rounded-lg">
+                About Us
+            </a>
+          <a href="#contact" class="nav-link-glow text-gray-300 transition-all duration-300 px-3 py-2 rounded-lg">
+                Support
+            </a>
+          <div id="auth-nav-link"></div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="relative bg-gradient-to-r from-dark-card to-dark-bg py-20 px-6 border-b border-gray-700/50">
+      <div class="container mx-auto flex flex-col lg:flex-row items-center justify-between gap-12">
+        <div class="max-w-2xl">
+          <h2 class="text-5xl font-bold mb-6 leading-tight">Technical & Academic Paths to Success</h2>
+          <p class="text-lg text-gray-400 mb-8">Start your journey to becoming a certified developer with our expert-led, project-based courses.</p>
+          <button id="hero-cta" class="px-8 py-3 bg-primary-blue hover:bg-indigo-600 rounded-lg font-semibold shadow-xl transition transform hover:scale-105 active:scale-95 duration-200">
+            Explore All Programs
+          </button>
+        </div>
+        
+        <!-- Stylized Code Block (Replaces image) -->
+        <div class="relative hidden sm:block min-w-[320px] max-w-lg lg:max-w-none">
+          <div class="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-3xl blur opacity-40 animate-pulse"></div>
+          <div class="relative bg-dark-card p-6 rounded-2xl shadow-xl border border-gray-700/50">
+            <pre class="text-sm text-green-400 font-mono overflow-hidden">
+<span class="text-pink-400">const</span> <span class="text-cyan-300">academy</span> = {
+  <span class="text-yellow-400">title</span>: <span class="text-orange-300">'Syntax Academy'</span>,
+  <span class="text-yellow-400">programs</span>: <span class="text-purple-400">['Code', 'Data', 'Cloud']</span>,
+  <span class="text-yellow-400">certifications</span>: <span class="text-white">true</span>,
+  <span class="text-yellow-400">status</span>: <span class="text-white">() =></span> {
+    <span class="text-pink-400">return</span> <span class="text-orange-300">'Technical Excellence'</span>;
+  }
+};
+<span class="text-pink-400">console</span>.<span class="text-cyan-300">log</span>(academy.<span class="text-yellow-400">programs</span>.<span class="text-cyan-300">length</span> + <span class="text-orange-300">' coding paths available.'</span>);
+            </pre>
+        </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Courses (Updated list) -->
+    <section id="courses" class="py-20 container mx-auto px-6">
+      <h2 class="text-4xl font-bold text-center mb-12">Explore All Available Programs</h2>
+      <div id="course-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark-bg border-t border-dark-card py-8">
+      <div class="container mx-auto px-4 text-center text-gray-500">
+        <p>&copy; 2024 Syntax Academy. All Rights Reserved.</p>
+        <!-- Added for mobile spacing -->
+        <div class="h-4"></div> 
+      </div>
+    </footer>
+  </div>
+
+  <!-- Admin Dashboard (Now uses a tabbed layout) -->
+  <div id="admin-dashboard" class="hidden p-8 container mx-auto min-h-screen">
+    <h2 class="text-4xl font-extrabold mb-6 text-accent-cyan">Admin Dashboard</h2>
+    <div class="flex justify-between items-center mb-8">
+        <!-- Tabbed Navigation -->
+        <div class="flex space-x-4 border-b border-gray-700">
+            <button id="tab-users" onclick="switchAdminTab('users')" class="tab-button px-4 py-2 border-b-2 border-primary-blue text-primary-blue font-semibold transition">
+                User Accounts
+            </button>
+            <button id="tab-registrations" onclick="switchAdminTab('registrations')" class="tab-button px-4 py-2 border-b-2 border-transparent text-gray-400 hover:text-white transition">
+                Course Registrations
+            </button>
+        </div>
+        
+        <button onclick="logout()" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition font-semibold">Logout</button>
+    </div>
+
+    <!-- User Accounts Tab Content -->
+    <div id="admin-content-users">
+        <h3 class="text-xl font-semibold text-gray-300 mb-6">Registered Users</h3>
+        <div id="user-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- User Cards will be injected here by renderUserCards() -->
+        </div>
+        <p id="no-users-message" class="text-gray-500 text-center mt-12 hidden">No users registered yet.</p>
+    </div>
+
+    <!-- Course Registrations Tab Content (NEW) -->
+    <div id="admin-content-registrations" class="hidden">
+        <h3 class="text-xl font-semibold text-gray-300 mb-6">Pending Course Enrollments</h3>
+        <div id="registration-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Registration Cards will be injected here by renderRegistrations() -->
+        </div>
+        <p id="no-registrations-message" class="text-gray-500 text-center mt-12 hidden">No course registration requests yet.</p>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Animated) -->
+  <div id="auth-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center hidden z-50 transition-opacity duration-300">
+    <div id="auth-modal-content" class="bg-dark-card p-8 rounded-2xl w-full max-w-sm sm:max-w-md shadow-2xl relative transition duration-300">
+      <h3 id="auth-modal-title" class="text-2xl font-bold mb-6 text-center text-accent-cyan">Login</h3>
+      <form id="auth-form" class="space-y-4">
+        <!-- Input placeholder updated to 'EMAIL ADDRESS' -->
+        <input type="email" id="auth-email" placeholder="EMAIL ADDRESS" required class="w-full p-4 rounded-xl bg-dark-bg border border-gray-700 focus:border-primary-blue focus:ring-1 focus:ring-primary-blue transition">
+        <!-- Input placeholder updated to 'PASSWORD' -->
+        <input type="password" id="auth-password" placeholder="PASSWORD" required class="w-full p-4 rounded-xl bg-dark-bg border border-gray-700 focus:border-primary-blue focus:ring-1 focus:ring-primary-blue transition">
+        <button type="submit" class="w-full py-3 bg-primary-blue hover:bg-indigo-600 rounded-xl font-semibold transition transform hover:scale-[1.01] active:scale-95 duration-200">Continue</button>
+      </form>
+      <p id="auth-toggle" class="mt-4 text-gray-400 text-sm text-center"></p>
+      <button onclick="hideAuthModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-400 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+    </button>
+    </div>
+  </div>
+
+<!-- Registration Modal (NEW) -->
+<div id="registration-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center hidden z-50 transition-opacity duration-300">
+    <div id="registration-modal-content" class="bg-dark-card p-8 rounded-2xl w-full max-w-lg shadow-2xl relative transition duration-300 modal-enter">
+        <h3 class="text-2xl font-bold mb-6 text-center text-primary-blue">Enrollment Details</h3>
+        <form id="registration-form" class="space-y-4">
+            <!-- 1) NAME -->
+            <input type="text" id="reg-name" placeholder="Full Name (1)" required class="w-full p-4 rounded-xl bg-dark-bg border border-gray-700 focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition">
+            <!-- 2) AGE -->
+            <input type="number" id="reg-age" placeholder="Age (2)" required min="16" max="99" class="w-full p-4 rounded-xl bg-dark-bg border border-gray-700 focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition">
+            <!-- 3) COURSE (pre-filled and read-only) -->
+            <input type="text" id="reg-course" placeholder="Course Selected (3)" readonly required class="w-full p-4 rounded-xl bg-dark-bg border border-gray-700 bg-gray-700/50 text-gray-300 transition">
+            <!-- 4) COLLEGE -->
+            <input type="text" id="reg-college" placeholder="College/University Name (4)" required class="w-full p-4 rounded-xl bg-dark-bg border border-gray-700 focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition">
+            <!-- 5) GMAIL ID -->
+            <input type="email" id="reg-email" placeholder="Gmail ID (5)" required class="w-full p-4 rounded-xl bg-dark-bg border border-gray-700 focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition">
+            
+            <button type="submit" class="w-full py-3 bg-accent-cyan hover:bg-cyan-600 rounded-xl font-semibold transition transform hover:scale-[1.01] active:scale-95 duration-200">Submit Enrollment Request</button>
+        </form>
+        <button onclick="hideRegistrationModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-400 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+</div>
+
+<!-- Custom Message Box for Alerts (Replaces alert()) -->
+<div id="message-box" class="fixed top-4 bg-dark-card p-4 rounded-lg shadow-xl font-semibold transform translate-x-full transition-transform duration-300 z-50 border-t-4 border-red-500" style="min-width: 250px;">
+    <span id="message-text" class="text-gray-200"></span>
+</div>
+
+
+  <script>
+    let authMode = "login";
+    let currentAdminTab = 'users'; // New: Tracks the active admin tab
+    
+    const authModal = document.getElementById("auth-modal");
+    const authModalContent = document.getElementById("auth-modal-content");
+    const authTitle = document.getElementById("auth-modal-title");
+    const authToggle = document.getElementById("auth-toggle");
+    const authForm = document.getElementById("auth-form");
+
+    // NEW: Registration modal elements
+    const registrationModal = document.getElementById("registration-modal");
+    const registrationModalContent = document.getElementById("registration-modal-content");
+    const registrationForm = document.getElementById("registration-form");
+    const regCourseInput = document.getElementById("reg-course");
+    
+    // Message box elements
+    const messageBox = document.getElementById("message-box");
+    const messageText = document.getElementById("message-text");
+
+    // Fake admin credentials (in real apps, use backend + hashing!)
+    const adminEmail = "admin@syntaxacademy.com";
+    const adminPassword = "admin123";
+
+    /**
+     * Replaces alert() with a non-blocking floating notification box.
+     * @param {string} message 
+     */
+    function showMessage(message) {
+      messageText.textContent = message;
+      // Show the box (slide in from right)
+      messageBox.classList.remove("translate-x-full", "border-red-500");
+      messageBox.classList.add("translate-x-0", "border-accent-cyan"); // Use cyan border for success/info
+      if (message.includes("Invalid") || message.includes("Error")) {
+          messageBox.classList.remove("border-accent-cyan");
+          messageBox.classList.add("border-red-500"); // Use red border for errors
+      }
+
+
+      // Hide the box after 3 seconds
+      setTimeout(() => {
+        messageBox.classList.remove("translate-x-0");
+        messageBox.classList.add("translate-x-full");
+      }, 3000);
+    }
+
+    // Utility function to copy text to clipboard using the deprecated but functional method in iframes
+    function copyToClipboard(text) {
+        try {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed'; // Avoid scrolling to the bottom
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showMessage("Credentials copied to clipboard!");
+        } catch (err) {
+            console.error('Could not copy text: ', err);
+            showMessage("Error: Could not copy credentials.");
+        }
+    }
+
+
+    // Added modal animation handling for Auth Modal
+    function showAuthModal(mode) {
+      authMode = mode;
+      if (mode === "admin") {
+        authTitle.textContent = "Admin Login";
+        authToggle.innerHTML = "";
+      } else {
+        authTitle.textContent = mode === "login" ? "Login" : "Sign Up";
+        authToggle.innerHTML = mode === "login" 
+          ? `Don't have an account? <a href="#" onclick="showAuthModal('signup')" class="text-accent-cyan hover:underline">Sign Up</a>` 
+          : `Already have an account? <a href="#" onclick="showAuthModal('login')" class="text-accent-cyan hover:underline">Login</a>`;
+      }
+      authModal.classList.remove("hidden");
+      // Add animation classes
+      setTimeout(() => {
+        authModalContent.classList.remove("modal-enter");
+        authModalContent.classList.add("modal-enter-active");
+      }, 10); // Small delay to allow 'hidden' removal to register
+    }
+
+    // Added modal animation handling for Auth Modal
+    function hideAuthModal() {
+      authModalContent.classList.add("modal-leave-active");
+      authModalContent.classList.remove("modal-enter-active");
+      
+      // Wait for animation to finish before hiding the modal container
+      setTimeout(() => {
+        authModal.classList.add("hidden");
+        // Reset classes for next show
+        authModalContent.classList.remove("modal-leave-active");
+        authModalContent.classList.add("modal-enter");
+      }, 300); // Should match the transition duration in CSS
+    }
+
+    // NEW: Registration Modal Functions
+    function showRegistrationModal(courseTitle) {
+        // Clear the form and set the course
+        registrationForm.reset();
+        regCourseInput.value = courseTitle;
+
+        registrationModal.classList.remove("hidden");
+        setTimeout(() => {
+            registrationModalContent.classList.remove("modal-enter");
+            registrationModalContent.classList.add("modal-enter-active");
+        }, 10);
+    }
+
+    function hideRegistrationModal() {
+        registrationModalContent.classList.add("modal-leave-active");
+        registrationModalContent.classList.remove("modal-enter-active");
+        
+        setTimeout(() => {
+            registrationModal.classList.add("hidden");
+            registrationModalContent.classList.remove("modal-leave-active");
+            registrationModalContent.classList.add("modal-enter");
+        }, 300);
+    }
+
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem("users") || "[]");
+    }
+    function saveUser(email, password) {
+      const users = getUsers();
+      users.push({ email, password });
+      localStorage.setItem("users", JSON.stringify(users));
+    }
+
+    // NEW: Registration Data Storage Functions
+    function getRegistrations() {
+        return JSON.parse(localStorage.getItem("registrations") || "[]");
+    }
+
+    function saveRegistration(data) {
+        const registrations = getRegistrations();
+        registrations.push({ ...data, timestamp: new Date().toISOString() });
+        localStorage.setItem("registrations", JSON.stringify(registrations));
+    }
+
+
+    // Handle Auth Form
+    authForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value;
+      const password = document.getElementById("auth-password").value;
+      const users = getUsers();
+
+      if (authMode === "login") {
+        const user = users.find(u => u.email === email && u.password === password);
+        if (!user) { 
+            showMessage("Invalid email or password!"); 
+            return; 
+        }
+        localStorage.setItem("loggedInUser", email);
+        hideAuthModal();
+        updateUI();
+      } else if (authMode === "signup") {
+        if (users.find(u => u.email === email)) { 
+            showMessage("Email already registered!"); 
+            return; 
+        }
+        saveUser(email, password);
+        showMessage("Account successfully created! Please log in.");
+        showAuthModal("login");
+      } else if (authMode === "admin") {
+        if (email === adminEmail && password === adminPassword) {
+          localStorage.setItem("isAdmin", "true");
+          hideAuthModal();
+          // FIX: Call updateUI() instead of showAdminDashboard() to prevent recursion.
+          updateUI(); 
+        } else {
+          showMessage("Invalid admin credentials!");
+        }
+      }
+    });
+    
+    // NEW: Handle Registration Form Submission
+    registrationForm.addEventListener("submit", e => {
+        e.preventDefault();
+        
+        const registrationData = {
+            name: document.getElementById("reg-name").value,
+            age: document.getElementById("reg-age").value,
+            course: document.getElementById("reg-course").value,
+            college: document.getElementById("reg-college").value,
+            email: document.getElementById("reg-email").value,
+        };
+
+        saveRegistration(registrationData);
+        showMessage(`Success! Enrollment request for ${registrationData.course} submitted.`);
+        hideRegistrationModal();
+    });
+
+
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      localStorage.removeItem("isAdmin");
+      showMessage("Logged out successfully.");
+      updateUI();
+    }
+
+    function updateUI() {
+      const appContent = document.getElementById("app-content");
+      const loginScreen = document.getElementById("login-screen");
+      const adminDashboard = document.getElementById("admin-dashboard");
+      const authNavLink = document.getElementById("auth-nav-link");
+      const loggedInUser = localStorage.getItem("loggedInUser");
+      const isAdmin = localStorage.getItem("isAdmin");
+
+      if (isAdmin === "true") {
+        loginScreen.classList.add("hidden");
+        appContent.classList.add("hidden");
+        adminDashboard.classList.remove("hidden");
+        // Calling showAdminDashboard() here is fine, as it no longer calls updateUI()
+        showAdminDashboard(); 
+      } else if (loggedInUser) {
+        loginScreen.classList.add("hidden");
+        adminDashboard.classList.add("hidden");
+        appContent.classList.remove("hidden");
+        // Enhanced Sign Out button for professional look
+        authNavLink.innerHTML = `<button onclick="logout()" class="px-4 py-2 bg-red-600/20 text-red-300 hover:bg-red-600 hover:text-white rounded-lg transition font-semibold">Sign Out</button>`;
+      } else {
+        appContent.classList.add("hidden");
+        adminDashboard.classList.add("hidden");
+        loginScreen.classList.remove("hidden");
+        authNavLink.innerHTML = "";
+      }
+    }
+
+    /**
+     * Switches between 'users' and 'registrations' tabs in the admin dashboard.
+     * @param {string} tab - 'users' or 'registrations'
+     */
+    function switchAdminTab(tab) {
+        currentAdminTab = tab;
+        const usersContent = document.getElementById('admin-content-users');
+        const regContent = document.getElementById('admin-content-registrations');
+        const tabUsersButton = document.getElementById('tab-users');
+        const tabRegButton = document.getElementById('tab-registrations');
+
+        // Update buttons styling
+        [tabUsersButton, tabRegButton].forEach(btn => {
+            btn.classList.remove('border-primary-blue', 'text-primary-blue');
+            btn.classList.add('border-transparent', 'text-gray-400', 'hover:text-white');
+        });
+
+        // Show/Hide Content and activate button
+        if (tab === 'users') {
+            usersContent.classList.remove('hidden');
+            regContent.classList.add('hidden');
+            tabUsersButton.classList.remove('border-transparent', 'text-gray-400');
+            tabUsersButton.classList.add('border-primary-blue', 'text-primary-blue');
+            renderUserCards(); // Re-render users when switching back
+        } else {
+            usersContent.classList.add('hidden');
+            regContent.classList.remove('hidden');
+            tabRegButton.classList.remove('border-transparent', 'text-gray-400');
+            tabRegButton.classList.add('border-primary-blue', 'text-primary-blue');
+            renderRegistrations(); // Render registrations when switching to this tab
+        }
+    }
+
+    function showAdminDashboard() {
+        // FIX: Removed the recursive call to updateUI() that caused the stack overflow.
+        // updateUI(); // <-- This line was removed
+
+        // Default to the user tab on load or maintain current tab
+        switchAdminTab(currentAdminTab);
+    }
+
+    // Function to render users as responsive cards (Existing, unchanged)
+    function renderUserCards() {
+        const users = getUsers();
+        const container = document.getElementById("user-cards-container");
+        const noUsersMessage = document.getElementById("no-users-message");
+        container.innerHTML = "";
+        
+        if (users.length === 0) {
+            noUsersMessage.classList.remove("hidden");
+            return;
+        }
+
+        noUsersMessage.classList.add("hidden");
+
+        users.forEach((u, index) => {
+            const card = document.createElement("div");
+            // Box-type table format using Tailwind classes
+            card.className = "bg-dark-card p-6 rounded-xl shadow-xl border-t-4 border-primary-blue hover:shadow-2xl hover:shadow-primary-blue/30 transition transform hover:scale-[1.01]";
+            card.innerHTML = `
+                <div class="flex items-center space-x-3 mb-4">
+                    <span class="text-xl font-bold h-10 w-10 bg-primary-blue/50 rounded-full flex items-center justify-center">${index + 1}</span>
+                    <h4 class="text-lg font-semibold text-white">User Account</h4>
+                </div>
+                <div class="space-y-3 mb-4 text-sm">
+                    <p class="text-gray-400">EMAIL ADDRESS:</p>
+                    <p class="font-mono text-accent-cyan break-words">${u.email}</p>
+                    <p class="text-gray-400 pt-2">PASSWORD:</p>
+                    <p class="font-mono text-gray-300 break-words">${u.password}</p>
+                </div>
+                <button onclick="copyToClipboard('${u.email}, ${u.password}')" 
+                    class="w-full mt-4 py-2 bg-accent-cyan/20 text-accent-cyan hover:bg-accent-cyan hover:text-white rounded-lg transition text-sm font-medium">
+                    Copy Credentials
+                </button>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // NEW: Function to render course registration cards
+    function renderRegistrations() {
+        const registrations = getRegistrations();
+        const container = document.getElementById("registration-cards-container");
+        const noRegMessage = document.getElementById("no-registrations-message");
+        container.innerHTML = "";
+
+        if (registrations.length === 0) {
+            noRegMessage.classList.remove("hidden");
+            return;
+        }
+
+        noRegMessage.classList.add("hidden");
+
+        registrations.forEach((r, index) => {
+            const formattedTimestamp = new Date(r.timestamp).toLocaleString();
+            const card = document.createElement("div");
+            
+            card.className = "bg-dark-card p-6 rounded-xl shadow-xl border-t-4 border-accent-cyan hover:shadow-2xl hover:shadow-accent-cyan/30 transition transform hover:scale-[1.01]";
+            card.innerHTML = `
+                <div class="flex items-center space-x-3 mb-4">
+                    <span class="text-xl font-bold h-10 w-10 bg-accent-cyan/50 rounded-full flex items-center justify-center">${index + 1}</span>
+                    <h4 class="text-lg font-semibold text-white">Enrollment Request</h4>
+                </div>
+                <div class="space-y-3 mb-4 text-sm">
+                    <p class="text-gray-400">COURSE:</p>
+                    <p class="font-bold text-lg text-primary-blue">${r.course}</p>
+                    
+                    <p class="text-gray-400 pt-2">NAME:</p>
+                    <p class="font-mono text-gray-300 break-words">${r.name}</p>
+                    
+                    <p class="text-gray-400 pt-2">GMAIL ID:</p>
+                    <p class="font-mono text-accent-cyan break-words">${r.email}</p>
+
+                    <div class="flex justify-between pt-2">
+                        <div>
+                            <p class="text-gray-400">AGE:</p>
+                            <p class="font-mono text-gray-300">${r.age}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-400">COLLEGE:</p>
+                            <p class="font-mono text-gray-300">${r.college}</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-4">Requested: ${formattedTimestamp}</p>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+
+    
+    // Function to determine badge style based on course level
+    function getBadgeColor(level) {
+        switch(level) {
+            case "Undergraduate": return "bg-green-600/20 text-green-300"; // Green for Academic
+            case "Foundational": return "bg-yellow-600/20 text-yellow-300"; // Yellow for new Foundational
+            case "Intermediate": return "bg-primary-blue/20 text-primary-blue"; // Blue for Intermediate
+            case "Advanced": return "bg-red-600/20 text-red-300"; // Red for Advanced
+            case "Certification": return "bg-cyan-600/20 text-cyan-300"; // Cyan for Certification
+            default: return "bg-gray-500/20 text-gray-300";
+        }
+    }
+
+    // UPDATED: renderCourses to use the new showRegistrationModal function
+    function renderCourses() {
+      const courses = [
+        // 1. Academic Programs
+        { 
+            title: "BCA (Computer Applications)", 
+            desc: "Comprehensive undergraduate program focusing on computer fundamentals, programming, and software development.", 
+            level: "Undergraduate", 
+            category: "Academic" 
+        },
+        { 
+            title: "BSc (Information Technology)", 
+            desc: "A broad science foundation program, often with specializations in areas like Data Science or IT.", 
+            level: "Undergraduate", 
+            category: "Academic" 
+        },
+        // 2. General Technical Courses (Existing)
+        { 
+            title: "Full-Stack Web Development", 
+            desc: "Master the MERN stack (MongoDB, Express, React, Node.js) to build dynamic web applications.", 
+            level: "Advanced", 
+            category: "Web Dev" 
+        },
+        { 
+            title: "Python for Data Science", 
+            desc: "Learn data analysis, visualization, and manipulation using Python and popular data science libraries.", 
+            level: "Intermediate", 
+            category: "Data Science" 
+        },
+        { 
+            title: "AWS Cloud Practitioner Certification", 
+            desc: "Prepare for the foundational AWS exam, covering core cloud concepts, security, and architecture.", 
+            level: "Certification", 
+            category: "Cloud" 
+        },
+        { 
+            title: "JavaScript ES6+ Mastery", 
+            desc: "Deep dive into modern JavaScript features for building scalable and efficient applications.", 
+            level: "Intermediate", 
+            category: "Programming" 
+        },
+        { 
+            title: "Cybersecurity Fundamentals", 
+            desc: "Essential knowledge on network security, threat identification, and defensive programming practices.", 
+            level: "Foundational", 
+            category: "Security" 
+        },
+        { 
+            title: "Mobile App Development (React Native)", 
+            desc: "Build cross-platform mobile applications for iOS and Android using a single JavaScript codebase.", 
+            level: "Advanced", 
+            category: "Mobile Dev" 
+        },
+        // 3. New Courses Added
+        { 
+            title: "Git & GitHub Version Control", 
+            desc: "Learn collaborative development, branching, merging, and pull requests—essential for any developer.", 
+            level: "Foundational", 
+            category: "Tools" 
+        },
+        { 
+            title: "Introduction to Linux Command Line", 
+            desc: "Master the basics of the Linux operating system, shell scripting, and server management.", 
+            level: "Foundational", 
+            category: "OS" 
+        },
+        { 
+            title: "UI/UX Design with Figma", 
+            desc: "Design intuitive and beautiful user interfaces, covering wireframing, prototyping, and user testing.", 
+            level: "Intermediate", 
+            category: "Design" 
+        },
+        { 
+            title: "Digital Marketing Analytics", 
+            desc: "Focus on using data tools and metrics (SEO, SEM) to drive business growth and digital strategy.", 
+            level: "Intermediate", 
+            category: "Business" 
+        },
+      ];
+      const container = document.getElementById("course-list");
+      container.innerHTML = "";
+      courses.forEach(c => {
+        const card = document.createElement("div");
+        // Updated: transition and hover effects for course cards
+        card.className = "bg-dark-card p-6 rounded-xl shadow-lg border border-gray-700/50 hover:border-accent-cyan transition transform hover:scale-[1.03] hover:shadow-xl hover:shadow-accent-cyan/20 cursor-pointer flex flex-col justify-between";
+        card.innerHTML = `
+            <div>
+                <div class="flex justify-between items-start mb-4">
+                    <h4 class="text-xl font-bold text-accent-cyan leading-snug">${c.title}</h4>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap ${getBadgeColor(c.level)}">${c.level}</span>
+                </div>
+                <p class="text-gray-400 mb-4 text-sm">${c.desc}</p>
+            </div>
+            <div class="text-sm text-gray-500 font-medium border-t border-gray-700 pt-3 flex justify-between items-center mt-4">
+                <span class="text-gray-400 font-semibold">${c.category} Program</span>
+                <button onclick="showRegistrationModal('${c.title}')" class="text-primary-blue hover:text-cyan-400 transition font-medium">Explore &rarr;</button>
+            </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Initialize modal animation classes for both modals
+    authModalContent.classList.add("modal-enter");
+    registrationModalContent.classList.add("modal-enter");
+
+    renderCourses();
+    updateUI();
+  </script>
+</body>
+</html>
